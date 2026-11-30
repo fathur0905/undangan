@@ -962,6 +962,26 @@
         });
       }
     });
+// TOMBOL SALIN REKENING TITIP HADIAH
+const btnSalinRek = document.getElementById('btn-salin-rek');
+if (btnSalinRek) {
+  btnSalinRek.addEventListener('click', function () {
+    const nomorRekClean = '452201010056536'; // Tanpa spasi agar mudah ditempel di m-banking
+    const statusText = document.getElementById('status-salin-rek');
+
+    navigator.clipboard.writeText(nomorRekClean).then(function () {
+      btnSalinRek.textContent = '✅ Nomor Rekening Tersalin';
+      statusText.textContent = 'Nomor rekening (452201010056536) siap ditempel di aplikasi m-Banking.';
+      setTimeout(function () {
+        btnSalinRek.textContent = '📋 Salin Nomor Rekening';
+        statusText.textContent = '';
+      }, 3000);
+    }).catch(function () {
+      statusText.textContent = 'Silakan salin manual: 452201010056536';
+    });
+  });
+             }
+                               
   </script>
 </body>
 </html>
