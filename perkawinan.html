@@ -1566,5 +1566,85 @@
     });
   })();
   </script>
+  <script>
+  (function () {
+    var VIDEO_ID = 'NrO2jZBmJkc';   // ganti di sini kalau ingin lagu lain
+    var VOLUME   = 80;              // 0 sampai 100
+
+    var openBtn = document.getElementById('btn-open-invitation');
+    if (!openBtn) return;
+
+    // pemutar tersembunyi (tidak terlihat, tanpa tombol)
+    var holder = document.createElement('div');
+    holder.setAttribute('aria-hidden', 'true');
+    holder.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;overflow:hidden;z-index:-1;';
+    var target = document.createElement('div');
+    target.id = 'yt-music-player';
+    holder.appendChild(target);
+    document.body.appendChild(holder);
+
+    var player = null, ready = false, wantPlay = false;
+
+    function createPlayer() {
+      player = new YT.Player('yt-music-player', {
+        width: '2',
+        height: '2',
+        videoId: VIDEO_ID,
+        playerVars: {
+          autoplay: 0, controls: 0, disablekb: 1, fs: 0,
+          modestbranding: 1, playsinline: 1, rel: 0,
+          loop: 1, playlist: VIDEO_ID
+        },
+        events: {
+          onReady: function () {
+            ready = true;
+            if (wantPlay) tryPlay();
+          },
+          onStateChange: function (e) {
+            // ulang terus dari awal
+            if (e.data === YT.PlayerState.ENDED) player.playVideo();
+          }
+        }
+      });
+    }
+
+    function loadApi() {
+      if (window.YT && window.YT.Player) { createPlayer(); return; }
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof prev === 'function') prev();
+        createPlayer();
+      };
+      var s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(s);
+    }
+
+    function tryPlay() {
+      if (!ready || !player) return;
+      try {
+        player.unMute();
+        player.setVolume(VOLUME);
+        player.playVideo();
+      } catch (err) {}
+    }
+
+    // musik mulai saat tamu menekan "Buka Undangan"
+    openBtn.addEventListener('click', function () {
+      wantPlay = true;
+      tryPlay();
+    });
+
+    // cadangan: kalau diblokir browser, nyalakan di ketukan berikutnya
+    function retry() {
+      if (!wantPlay || !ready || !player || !player.getPlayerState) return;
+      if (player.getPlayerState() !== 1) tryPlay();   // 1 = sedang main
+    }
+    document.addEventListener('click', retry);
+    document.addEventListener('touchend', retry);
+
+    loadApi();
+  })();
+  </script>
 </body>
 </html>
