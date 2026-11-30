@@ -820,6 +820,104 @@
 
     /* kartu kutipan lama tidak dipakai lagi */
     #balloon-quote { display: none !important; }
+    /* ================= TEMA BATIK BUNGA ================= */
+    :root {
+      /* motif hijau (untuk latar terang) */
+      --batik-green: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><defs><g id='f'><g fill='none' stroke='%234a6b36' stroke-width='1.3'><ellipse cx='0' cy='-12' rx='5' ry='10'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(45)'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(90)'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(135)'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(180)'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(225)'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(270)'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(315)'/></g><circle r='4.5' fill='none' stroke='%23b88c3e' stroke-width='1.3'/><circle r='1.6' fill='%23b88c3e'/></g></defs><g opacity='.2'><use href='%23f' x='30' y='30'/><use href='%23f' x='90' y='90'/><g fill='none' stroke='%234a6b36' stroke-width='1.2'><path d='M90 18c6 4 6 14 0 20c-6-6-6-16 0-20z'/><path d='M30 82c6 4 6 14 0 20c-6-6-6-16 0-20z'/></g><g fill='%23b88c3e'><circle cx='60' cy='60' r='2'/><circle cx='0' cy='60' r='2'/><circle cx='120' cy='60' r='2'/><circle cx='60' cy='0' r='2'/><circle cx='60' cy='120' r='2'/></g></g></svg>");
+
+      /* motif emas (untuk latar gelap/hijau tua) */
+      --batik-gold: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><defs><g id='f'><g fill='none' stroke='%23e5cf9b' stroke-width='1.3'><ellipse cx='0' cy='-12' rx='5' ry='10'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(45)'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(90)'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(135)'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(180)'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(225)'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(270)'/><ellipse cx='0' cy='-12' rx='5' ry='10' transform='rotate(315)'/></g><circle r='4.5' fill='none' stroke='%23e5cf9b' stroke-width='1.3'/><circle r='1.6' fill='%23e5cf9b'/></g></defs><g opacity='.22'><use href='%23f' x='30' y='30'/><use href='%23f' x='90' y='90'/><g fill='none' stroke='%23e5cf9b' stroke-width='1.2'><path d='M90 18c6 4 6 14 0 20c-6-6-6-16 0-20z'/><path d='M30 82c6 4 6 14 0 20c-6-6-6-16 0-20z'/></g><g fill='%23e5cf9b'><circle cx='60' cy='60' r='2'/><circle cx='0' cy='60' r='2'/><circle cx='120' cy='60' r='2'/><circle cx='60' cy='0' r='2'/><circle cx='60' cy='120' r='2'/></g></g></svg>");
+
+      /* pita batik (belah ketupat + titik) */
+      --batik-band: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='8' viewBox='0 0 28 8'><path d='M0 4L7 0L14 4L7 8z' fill='%23b88c3e'/><circle cx='21' cy='4' r='2' fill='%23b88c3e'/></svg>");
+    }
+
+    /* latar halaman */
+    html, body {
+      background-image: var(--batik-green), radial-gradient(circle at top, #e7efe0 0%, #d4e0c8 100%);
+      background-size: 120px 120px, auto;
+    }
+
+    /* sampul pembuka */
+    #cover-overlay {
+      background-image: var(--batik-gold), radial-gradient(circle at top left, #6c8a47 0%, #3a5429 45%, #1d2e14 100%);
+      background-size: 120px 120px, auto;
+    }
+
+    .cover-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-card::before,
+    .cover-card::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: var(--batik-band) repeat-x center;
+      pointer-events: none;
+    }
+    .cover-card::before { top: 8px; }
+    .cover-card::after  { bottom: 8px; }
+
+    /* header dan footer */
+    .shell-header {
+      position: relative;
+      background-image: var(--batik-gold), linear-gradient(90deg, var(--green-dark), var(--green-main));
+      background-size: 120px 120px, auto;
+    }
+
+    .shell-header::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 8px;
+      background: var(--batik-band) repeat-x center;
+      pointer-events: none;
+    }
+
+    .shell-footer {
+      background-image: var(--batik-green);
+      background-size: 120px 120px;
+      background-color: var(--cream-bg);
+    }
+
+    /* area slide: motif dibuat lebih samar supaya tulisan jelas */
+    .slides-body {
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)),
+        var(--batik-green),
+        radial-gradient(circle at bottom right, #f3f7ec 0%, #ffffff 65%);
+      background-size: auto, 120px 120px, auto;
+    }
+
+    /* kartu hadiah */
+    .gift-card {
+      background-image: var(--batik-gold), linear-gradient(135deg, #2c4223 0%, #4a6b36 100%);
+      background-size: 120px 120px, auto;
+    }
+
+    /* ornamen bunga di bawah judul */
+    .section-heading::after {
+      content: '❀ ✿ ❀';
+      display: block;
+      margin-top: 4px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 6px;
+      color: var(--gold-accent);
+    }
+
+    /* kotak info sedikit lebih hangat */
+    .event-item,
+    .family-box,
+    .cd-box {
+      border-color: rgba(184, 140, 62, 0.45);
+    }
   </style>
 </head>
 <body>
