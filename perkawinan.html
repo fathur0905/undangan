@@ -785,6 +785,41 @@
       position: absolute;
       will-change: transform, opacity;
     }
+        /* ================= KATA TERBANG DARI BALON ================= */
+    #balloon-words {
+      position: fixed;
+      inset: 0;
+      z-index: 58;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .balloon-word {
+      position: absolute;
+      width: max-content;
+      max-width: min(260px, calc(100vw - 24px));
+      padding: 9px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--gold-accent);
+      box-shadow: 0 8px 20px rgba(37, 59, 28, 0.2);
+      text-align: center;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: var(--green-dark);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .balloon-word small {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* kartu kutipan lama tidak dipakai lagi */
+    #balloon-quote { display: none !important; }
   </style>
 </head>
 <body>
@@ -1160,10 +1195,17 @@
   <script>
   (function () {
     var layer    = document.getElementById('balloon-layer');
-    var quoteBox = document.getElementById('balloon-quote');
     var toggle   = document.getElementById('balloon-toggle');
     var openBtn  = document.getElementById('btn-open-invitation');
-    if (!layer || !quoteBox || !toggle || !openBtn) return;
+    if (!layer || !toggle || !openBtn) return;
+
+    // lapisan kata terbang (dibuat otomatis)
+    var wordLayer = document.createElement('div');
+    wordLayer.id = 'balloon-words';
+    wordLayer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(wordLayer);
+
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // ====== ISI KUTIPAN (silakan ubah/tambah sesuka Anda) ======
     var quotes = [
@@ -1194,8 +1236,9 @@
     ];
 
     var maxBalloons = window.innerWidth < 600 ? 5 : 8;
+    var maxWords = 4;
     var active = 0, popped = 0, running = true, started = false;
-    var quoteTimer = null, queue = [];
+    var queue = [];
 
     function nextQuote() {
       if (!queue.length) {
@@ -1208,21 +1251,52 @@
       return queue.pop();
     }
 
-    function showQuote(text, source) {
-      quoteBox.textContent = '';
+    // kata muncul di titik balon pecah, melayang naik, lalu memudar halus
+    function floatWord(text, source, x, y) {
+      // batasi jumlah kata di layar agar tetap rapi
+      while (wordLayer.childElementCount >= maxWords) {
+        wordLayer.removeChild(wordLayer.firstChild);
+      }
+
+      var el = document.createElement('div');
+      el.className = 'balloon-word';
       var p = document.createElement('div');
       p.textContent = text;
-      quoteBox.appendChild(p);
+      el.appendChild(p);
       if (source) {
         var s = document.createElement('small');
         s.textContent = source;
-        quoteBox.appendChild(s);
+        el.appendChild(s);
       }
-      quoteBox.classList.add('show');
-      clearTimeout(quoteTimer);
-      quoteTimer = setTimeout(function () {
-        quoteBox.classList.remove('show');
-      }, 5000);
+      wordLayer.appendChild(el);
+
+      // posisi dijaga tetap di dalam layar
+      var w = el.offsetWidth, h = el.offsetHeight;
+      var left = Math.min(Math.max(x - w / 2, 10), window.innerWidth - w - 10);
+      var top  = Math.min(Math.max(y - h / 2, 56), window.innerHeight - h - 100);
+      el.style.left = left + 'px';
+      el.style.top = top + 'px';
+
+      if (!el.animate) {           // browser lama: tampil lalu hilang
+        el.style.opacity = '1';
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2500);
+        return;
+      }
+
+      var dur  = Math.min(4200, 2200 + text.length * 28);
+      var rise = reduceMotion ? 0 : 95 + Math.random() * 35;
+      var sway = reduceMotion ? 0 : (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 10);
+
+      var anim = el.animate([
+        { opacity: 0,   transform: 'translate(0px, 8px) scale(0.85)' },
+        { opacity: 1,   transform: 'translate(' + (sway * 0.3) + 'px, ' + (-rise * 0.12) + 'px) scale(1)', offset: 0.12 },
+        { opacity: 1,   transform: 'translate(' + (sway * 0.7) + 'px, ' + (-rise * 0.6) + 'px) scale(1)',  offset: 0.62 },
+        { opacity: 0,   transform: 'translate(' + sway + 'px, ' + (-rise) + 'px) scale(0.97)' }
+      ], { duration: dur, easing: 'ease-out', fill: 'forwards' });
+
+      anim.onfinish = function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      };
     }
 
     function sparks(x, y) {
@@ -1276,14 +1350,16 @@
         if (gone || el.classList.contains('pop')) return;
         e.preventDefault();
         var r = body.getBoundingClientRect();
-        sparks(r.left + r.width / 2, r.top + r.height / 2);
+        var cx = r.left + r.width / 2;
+        var cy = r.top + r.height / 2;
+        sparks(cx, cy);
         el.classList.add('pop');
         popped++;
         if (popped % 10 === 0) {
-          showQuote('Terima kasih sudah ikut berbahagia bersama kami 🤍', 'Emi & Syahrudin');
+          floatWord('Terima kasih sudah ikut berbahagia bersama kami 🤍', 'Emi & Syahrudin', cx, cy);
         } else {
           var q = nextQuote();
-          showQuote(q[0], q[1]);
+          floatWord(q[0], q[1], cx, cy);
         }
         setTimeout(remove, 280);
       });
@@ -1309,8 +1385,8 @@
     toggle.addEventListener('click', function () {
       running = !running;
       layer.style.display = running ? 'block' : 'none';
+      wordLayer.style.display = running ? 'block' : 'none';
       toggle.classList.toggle('off', !running);
-      if (!running) quoteBox.classList.remove('show');
     });
   })();
   </script>
