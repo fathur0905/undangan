@@ -664,6 +664,7 @@
           <button type="button" class="dot active" data-slide="0" aria-label="Slide 1"></button>
           <button type="button" class="dot" data-slide="1" aria-label="Slide 2"></button>
           <button type="button" class="dot" data-slide="2" aria-label="Slide 3"></button>
+          <button type="button" class="dot" data-slide="3" aria-label="Slide 4"></button>
         </div>
       </header>
 
@@ -788,32 +789,30 @@
           </p>
         </section>
         <!-- SLIDE 4: TITIP HADIAH -->
-<section class="slide" data-index="3">
-<div class="slide" id="slide-4">
-  <h2 class="section-heading">🎁 Titip Hadiah</h2>
-  <p class="intro-text" style="margin-bottom: 12px;">
-    Do'a restu Anda merupakan karunia yang sangat berarti bagi kami. Namun jika memberi adalah ungkapan tanda kasih, Anda dapat mengirimkan kado secara cashless melalui rekening berikut:
-  </p>
+        <section class="slide" data-index="3">
+          <h2 class="section-heading">🎁 Titip Hadiah</h2>
+          <p class="intro-text" style="margin-bottom: 12px;">
+            Do'a restu Anda merupakan karunia yang sangat berarti bagi kami. Namun jika memberi adalah ungkapan tanda kasih, Anda dapat mengirimkan kado secara cashless melalui rekening berikut:
+          </p>
 
-  <div class="gift-card">
-    <div class="bank-badge">BANK BRI</div>
-    <div class="rek-number" id="nomor-rekening">4522 0101 0056 536</div>
-    <div class="rek-owner">a.n. EMI KARTIKA</div>
-    
-    <button type="button" class="btn-copy-rek" id="btn-salin-rek">
-      📋 Salin Nomor Rekening
-    </button>
-    <div class="copy-status" id="status-salin-rek"></div>
-  </div>
-</div>
-</section>
+          <div class="gift-card">
+            <div class="bank-badge">BANK BRI</div>
+            <div class="rek-number" id="nomor-rekening">4522 0101 0056 536</div>
+            <div class="rek-owner">a.n. EMI KARTIKA</div>
+
+            <button type="button" class="btn-copy-rek" id="btn-salin-rek">
+              📋 Salin Nomor Rekening
+            </button>
+            <div class="copy-status" id="status-salin-rek"></div>
+          </div>
+        </section>
         
       </div>
 
       <!-- Footer Navigation (Kembali & Selanjutnya) -->
       <footer class="shell-footer">
         <button type="button" class="btn-nav btn-prev" id="btn-prev" disabled>← Kembali</button>
-        <span class="slide-counter" id="slide-counter">1 / 3</span>
+        <span class="slide-counter" id="slide-counter">1 / 4</span>
         <button type="button" class="btn-nav btn-next" id="btn-next">Selanjutnya →</button>
       </footer>
 
@@ -910,10 +909,20 @@
 
       // 4. HITUNG MUNDUR MENUJU 25 DESEMBER 2026 PUKUL 08:30 WITA
       var targetDate = new Date('2026-12-25T08:30:00+08:00').getTime();
+      var countdownTimer = null;
+
       function updateCountdown() {
         var now = new Date().getTime();
         var diff = targetDate - now;
-        if (diff <= 0) return;
+
+        if (diff <= 0) {
+          var cdGrid = document.querySelector('.countdown-grid');
+          if (cdGrid) {
+            cdGrid.innerHTML = '<p style="grid-column: 1 / -1; font-weight:600; color:#253b1c;">Acara sedang / telah berlangsung 🎉</p>';
+          }
+          if (countdownTimer) clearInterval(countdownTimer);
+          return;
+        }
 
         var days = Math.floor(diff / (1000 * 60 * 60 * 24));
         var hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
@@ -925,8 +934,8 @@
         document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
         document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
       }
+      countdownTimer = setInterval(updateCountdown, 1000);
       updateCountdown();
-      setInterval(updateCountdown, 1000);
 
       // 5. GENERATOR LINK MODE ADMIN (?admin=1)
       var adminPanel = document.getElementById('admin-panel');
@@ -963,27 +972,27 @@
           window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
         });
       }
-    });
-// TOMBOL SALIN REKENING TITIP HADIAH
-const btnSalinRek = document.getElementById('btn-salin-rek');
-if (btnSalinRek) {
-  btnSalinRek.addEventListener('click', function () {
-    const nomorRekClean = '452201010056536'; // Tanpa spasi agar mudah ditempel di m-banking
-    const statusText = document.getElementById('status-salin-rek');
 
-    navigator.clipboard.writeText(nomorRekClean).then(function () {
-      btnSalinRek.textContent = '✅ Nomor Rekening Tersalin';
-      statusText.textContent = 'Nomor rekening (452201010056536) siap ditempel di aplikasi m-Banking.';
-      setTimeout(function () {
-        btnSalinRek.textContent = '📋 Salin Nomor Rekening';
-        statusText.textContent = '';
-      }, 3000);
-    }).catch(function () {
-      statusText.textContent = 'Silakan salin manual: 452201010056536';
+      // 6. TOMBOL SALIN REKENING TITIP HADIAH
+      var btnSalinRek = document.getElementById('btn-salin-rek');
+      var statusSalinRek = document.getElementById('status-salin-rek');
+      if (btnSalinRek) {
+        btnSalinRek.addEventListener('click', function () {
+          var nomorRek = '452201010056536'; // tanpa spasi, mudah ditempel di m-banking
+
+          navigator.clipboard.writeText(nomorRek).then(function () {
+            btnSalinRek.textContent = '✅ Nomor Rekening Tersalin';
+            statusSalinRek.textContent = 'Nomor rekening (' + nomorRek + ') siap ditempel di aplikasi m-Banking.';
+            setTimeout(function () {
+              btnSalinRek.textContent = '📋 Salin Nomor Rekening';
+              statusSalinRek.textContent = '';
+            }, 3000);
+          }).catch(function () {
+            statusSalinRek.textContent = 'Silakan salin manual: ' + nomorRek;
+          });
+        });
+      }
     });
-  });
-             }
-                               
   </script>
 </body>
 </html>
