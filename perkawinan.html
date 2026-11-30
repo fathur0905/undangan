@@ -624,7 +624,154 @@
   margin-top: 8px;
   min-height: 18px;
 }
+    /* ================= BALON INTERAKTIF ================= */
+    #balloon-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      overflow: hidden;
+    }
 
+    .balloon {
+      position: absolute;
+      bottom: -140px;
+      padding: 8px;
+      pointer-events: auto;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      animation: balloonRise linear forwards;
+    }
+
+    .balloon.pop {
+      animation-play-state: paused;
+    }
+
+    .balloon-body {
+      position: relative;
+      width: var(--w);
+      height: calc(var(--w) * 1.22);
+      border-radius: 50% 50% 48% 48% / 58% 58% 42% 42%;
+      background: radial-gradient(circle at 30% 28%, rgba(255,255,255,0.8) 0 8%, var(--c) 38%, var(--c2) 100%);
+      box-shadow: inset -6px -8px 14px rgba(0,0,0,0.12), 0 6px 14px rgba(0,0,0,0.12);
+      opacity: 0.92;
+      animation: balloonSway ease-in-out infinite alternate;
+      animation-duration: var(--sway);
+    }
+
+    /* simpul balon */
+    .balloon-body::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 7px solid var(--c2);
+    }
+
+    /* tali balon */
+    .balloon-body::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 1.5px;
+      height: 38px;
+      background: rgba(80, 80, 80, 0.35);
+      transform: translateX(-50%);
+    }
+
+    .balloon.pop .balloon-body {
+      animation: balloonPop 0.28s ease-out forwards;
+    }
+
+    .balloon-spark {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      animation: sparkMove 0.55s ease-out forwards;
+    }
+
+    @keyframes balloonRise {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-140vh); }
+    }
+
+    @keyframes balloonSway {
+      from { transform: translateX(-14px) rotate(-3deg); }
+      to   { transform: translateX(14px) rotate(3deg); }
+    }
+
+    @keyframes balloonPop {
+      to { transform: scale(1.6); opacity: 0; }
+    }
+
+    @keyframes sparkMove {
+      to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+    }
+
+    /* kartu kutipan */
+    #balloon-quote {
+      position: fixed;
+      left: 50%;
+      bottom: 88px;
+      transform: translate(-50%, 20px);
+      width: calc(100% - 40px);
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1.5px solid var(--gold-accent);
+      border-radius: 18px;
+      padding: 14px 18px;
+      text-align: center;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--green-dark);
+      box-shadow: 0 12px 30px rgba(37, 59, 28, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      z-index: 60;
+    }
+
+    #balloon-quote.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    #balloon-quote small {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* tombol hidup/mati balon */
+    #balloon-toggle {
+      position: fixed;
+      top: 4px;
+      right: 4px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--gold-accent);
+      background: rgba(255, 255, 255, 0.85);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 60;
+    }
+
+    #balloon-toggle.off {
+      opacity: 0.45;
+      filter: grayscale(1);
+    }
   </style>
 </head>
 <body>
@@ -818,7 +965,10 @@
 
     </main>
   </div>
-
+  <!-- ================= BALON INTERAKTIF ================= -->
+  <div id="balloon-layer" aria-hidden="true"></div>
+  <div id="balloon-quote" role="status" aria-live="polite"></div>
+  <button type="button" id="balloon-toggle" aria-label="Hidupkan atau matikan balon" title="Balon">🎈</button>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       // 1. BACA PARAMETER URL (?to=Nama+Tamu & ?admin=1)
@@ -993,6 +1143,163 @@
         });
       }
     });
+  </script>
+  <script>
+  (function () {
+    var layer    = document.getElementById('balloon-layer');
+    var quoteBox = document.getElementById('balloon-quote');
+    var toggle   = document.getElementById('balloon-toggle');
+    var openBtn  = document.getElementById('btn-open-invitation');
+    if (!layer || !quoteBox || !toggle || !openBtn) return;
+
+    // ====== ISI KUTIPAN (silakan ubah/tambah sesuka Anda) ======
+    var quotes = [
+      ['Cinta yang tulus tak perlu banyak kata, cukup hadir dan setia.', ''],
+      ['Dua hati, satu doa, semoga Allah satukan dalam kebaikan.', ''],
+      ['Rumah tangga yang bahagia dibangun dari sabar, syukur, dan saling mengerti.', ''],
+      ['Semoga sakinah, mawaddah, wa rahmah menyertai setiap langkah kalian.', ''],
+      ["Barakallahu laka wa baraka 'alaika wa jama'a bainakuma fii khair.", 'Doa untuk pengantin'],
+      ['Di antara tanda kebesaran-Nya, Dia menciptakan pasangan agar kamu merasa tenteram.', 'Makna QS. Ar-Rum: 21'],
+      ['Bersama itu sederhana: berbagi tawa hari ini, berbagi doa esok hari.', ''],
+      ['Menikah bukan tentang menemukan yang sempurna, tapi saling menyempurnakan.', ''],
+      ['Semoga setiap hari diisi tawa, dan setiap ujian dilalui berdua.', ''],
+      ['Kebahagiaan terbesar adalah pulang ke seseorang yang menerima kita apa adanya.', ''],
+      ['Hari bahagia ini adalah awal dari cerita panjang yang indah.', ''],
+      ['Doa restu Anda adalah hadiah terindah bagi kami.', ''],
+      ['Cinta tumbuh pelan, seperti pohon yang akarnya dalam dan teduhnya lama.', ''],
+      ['Semoga Allah jadikan rumah kalian tempat paling nyaman untuk pulang.', '']
+    ];
+
+    // warna balon: [terang, gelap]
+    var palettes = [
+      ['#8fb06a', '#4a6b36'],
+      ['#6c8a47', '#253b1c'],
+      ['#e5cf9b', '#b88c3e'],
+      ['#f6e9c0', '#d4b165'],
+      ['#b9d19a', '#6c8a47'],
+      ['#dfe9d0', '#9db27f']
+    ];
+
+    var maxBalloons = window.innerWidth < 600 ? 5 : 8;
+    var active = 0, popped = 0, running = true, started = false;
+    var quoteTimer = null, queue = [];
+
+    function nextQuote() {
+      if (!queue.length) {
+        queue = quotes.slice();
+        for (var i = queue.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = queue[i]; queue[i] = queue[j]; queue[j] = t;
+        }
+      }
+      return queue.pop();
+    }
+
+    function showQuote(text, source) {
+      quoteBox.textContent = '';
+      var p = document.createElement('div');
+      p.textContent = text;
+      quoteBox.appendChild(p);
+      if (source) {
+        var s = document.createElement('small');
+        s.textContent = source;
+        quoteBox.appendChild(s);
+      }
+      quoteBox.classList.add('show');
+      clearTimeout(quoteTimer);
+      quoteTimer = setTimeout(function () {
+        quoteBox.classList.remove('show');
+      }, 5000);
+    }
+
+    function sparks(x, y) {
+      for (var i = 0; i < 8; i++) {
+        var s = document.createElement('span');
+        s.className = 'balloon-spark';
+        var a = (Math.PI * 2 * i) / 8;
+        var d = 34 + Math.random() * 22;
+        s.style.left = x + 'px';
+        s.style.top = y + 'px';
+        s.style.setProperty('--dx', Math.cos(a) * d + 'px');
+        s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+        layer.appendChild(s);
+        (function (el) {
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 600);
+        })(s);
+      }
+    }
+
+    function spawn() {
+      if (!running || document.hidden || active >= maxBalloons) return;
+
+      var el = document.createElement('div');
+      el.className = 'balloon';
+      var body = document.createElement('div');
+      body.className = 'balloon-body';
+      el.appendChild(body);
+
+      var w   = 46 + Math.random() * 26;
+      var pal = palettes[Math.floor(Math.random() * palettes.length)];
+      var dur = 11 + Math.random() * 7;
+
+      el.style.left = (8 + Math.random() * Math.max(window.innerWidth - w - 30, 40)) + 'px';
+      el.style.animationDuration = dur + 's';
+      body.style.setProperty('--w', w + 'px');
+      body.style.setProperty('--c', pal[0]);
+      body.style.setProperty('--c2', pal[1]);
+      body.style.setProperty('--sway', (2.2 + Math.random() * 2) + 's');
+
+      var gone = false;
+      function remove() {
+        if (gone) return;
+        gone = true;
+        active--;
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }
+
+      el.addEventListener('pointerdown', function (e) {
+        if (gone || el.classList.contains('pop')) return;
+        e.preventDefault();
+        var r = body.getBoundingClientRect();
+        sparks(r.left + r.width / 2, r.top + r.height / 2);
+        el.classList.add('pop');
+        popped++;
+        if (popped % 10 === 0) {
+          showQuote('Terima kasih sudah ikut berbahagia bersama kami 🤍', 'Emi & Syahrudin');
+        } else {
+          var q = nextQuote();
+          showQuote(q[0], q[1]);
+        }
+        setTimeout(remove, 280);
+      });
+
+      setTimeout(remove, dur * 1000 + 300);
+      active++;
+      layer.appendChild(el);
+    }
+
+    function start() {
+      if (started) return;
+      started = true;
+      setTimeout(spawn, 500);
+      setTimeout(spawn, 1500);
+      setTimeout(spawn, 2600);
+      setInterval(spawn, 1800);
+    }
+
+    // balon baru mulai setelah tamu menekan "Buka Undangan"
+    openBtn.addEventListener('click', start);
+
+    // tombol hidup/mati balon
+    toggle.addEventListener('click', function () {
+      running = !running;
+      layer.style.display = running ? 'block' : 'none';
+      toggle.classList.toggle('off', !running);
+      if (!running) quoteBox.classList.remove('show');
+    });
+  })();
   </script>
 </body>
 </html>
