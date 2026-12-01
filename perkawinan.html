@@ -1489,7 +1489,6 @@
     var cover   = document.getElementById('cover-overlay');
     if (!layer || !toggle || !openBtn || !cover) return;
 
-    var STORE = 'undangan-emi-syahrudin-v1';
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // ====== DAFTAR EASTER EGG ======
@@ -1526,18 +1525,9 @@
     ];
 
     // ====== DATA TERSIMPAN (di browser tamu) ======
+    // data hanya hidup di memori, jadi refresh = mulai dari 0 lagi
     var state = { eggs: {}, quotes: [] };
-    try {
-      var raw = localStorage.getItem(STORE);
-      if (raw) {
-        var o = JSON.parse(raw);
-        if (o && o.eggs) state.eggs = o.eggs;
-        if (o && Array.isArray(o.quotes)) state.quotes = o.quotes.slice(0, 40);
-      }
-    } catch (err) {}
-    function save() {
-      try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (err) {}
-    }
+    function save() {}
 
     // ====== ELEMEN BARU (dibuat otomatis) ======
     function make(tag, cls, text) {
@@ -1594,7 +1584,7 @@
 
       panel.appendChild(make('div', 'egg-note',
         found < eggs.length
-          ? 'Ada easter egg tersembunyi di undangan ini. Bisakah kamu menemukan semuanya?'
+          ? 'Ada easter egg tersembunyi di undangan ini. Temukan semuanya!'
           : '🏆 Hebat! Semua easter egg sudah kamu temukan. Semoga kebahagiaan ini menemukanmu juga 🤍'));
 
       eggs.forEach(function (egg) {
@@ -1603,7 +1593,7 @@
         row.appendChild(make('div', 'ic', isFound ? egg.icon : '❔'));
         var box = make('div');
         box.appendChild(make('div', 'nm', isFound ? egg.name : '???'));
-        box.appendChild(make('div', 'ds', isFound ? egg.desc : 'Petunjuk: ' + egg.hint));
+        if (isFound) box.appendChild(make('div', 'ds', egg.desc));
         row.appendChild(box);
         panel.appendChild(row);
       });
@@ -1628,6 +1618,7 @@
     function closePanel() {
       panelOpen = false;
       panel.classList.remove('open');
+      setNew(false);
     }
 
     bell.addEventListener('click', function () {
@@ -1638,6 +1629,12 @@
     function notify() {
       ringBell();
       if (panelOpen) renderPanel(); else setNew(true);
+    }
+
+    // kutipan masuk: lonceng bergoyang saja, tanpa titik merah
+    function notifyQuiet() {
+      ringBell();
+      if (panelOpen) renderPanel();
     }
 
     // ====== TOAST ======
@@ -1766,7 +1763,7 @@
       state.quotes.unshift({ t: text, s: source || '' });
       if (state.quotes.length > 40) state.quotes.pop();
       save();
-      notify();
+      notifyQuiet();
     }
 
     // ====== KATA TERBANG: terbaca di titik pecah, lalu mengecil masuk lonceng ======
@@ -1911,9 +1908,6 @@
     openBtn.addEventListener('click', function () {
       start();
       setTimeout(markSlides, 80);
-      setTimeout(function () {
-        if (!panelOpen) { setNew(true); ringBell(); }   // titik merah memancing rasa penasaran
-      }, 1600);
     });
 
     // tombol hidup/mati balon
