@@ -918,6 +918,197 @@
     .cd-box {
       border-color: rgba(184, 140, 62, 0.45);
     }
+    /* ================= LONCENG & EASTER EGG ================= */
+    #egg-bell {
+      position: fixed;
+      top: 4px;
+      left: 4px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--gold-accent);
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 61;
+    }
+
+    /* tombol balon dipindah ke kiri, di sebelah lonceng */
+    #balloon-toggle {
+      right: auto;
+      left: 40px;
+      z-index: 61;
+    }
+
+    .egg-dot {
+      display: none;
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e53935;
+      border: 2px solid #fff;
+    }
+
+    #egg-bell.has-new .egg-dot {
+      display: block;
+      animation: eggPulse 1.4s ease-in-out infinite;
+    }
+
+    #egg-bell.ring {
+      animation: eggRing 0.7s ease;
+    }
+
+    @keyframes eggPulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.35); }
+    }
+
+    @keyframes eggRing {
+      0%, 100% { transform: rotate(0); }
+      15% { transform: rotate(18deg); }
+      35% { transform: rotate(-16deg); }
+      55% { transform: rotate(10deg); }
+      75% { transform: rotate(-6deg); }
+    }
+
+    #egg-panel {
+      position: fixed;
+      top: 40px;
+      left: 4px;
+      width: min(310px, calc(100vw - 8px));
+      max-height: min(72vh, 500px);
+      overflow-y: auto;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1.5px solid var(--gold-accent);
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(37, 59, 28, 0.3);
+      color: var(--green-dark);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      text-align: left;
+      z-index: 61;
+      display: none;
+    }
+
+    #egg-panel.open { display: block; }
+
+    .egg-h {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    .egg-sub {
+      font-weight: 700;
+      margin: 12px 0 6px;
+    }
+
+    .egg-note {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      margin-bottom: 8px;
+    }
+
+    .egg-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .egg-bar > div {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-accent), var(--gold-light));
+      transition: width 0.5s ease;
+    }
+
+    .egg-item {
+      display: flex;
+      gap: 8px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      border-radius: 10px;
+      background: var(--cream-bg);
+      border: 1px solid #dce6d0;
+    }
+
+    .egg-item.locked { opacity: 0.65; }
+    .egg-item .ic { font-size: 1.1rem; }
+    .egg-item .nm { font-weight: 700; }
+    .egg-item .ds { color: var(--text-muted); font-size: 0.76rem; }
+
+    .egg-quote {
+      padding: 6px 9px;
+      margin-bottom: 6px;
+      border-left: 3px solid var(--gold-accent);
+      background: var(--cream-bg);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.78rem;
+    }
+
+    .egg-quote small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+    }
+
+    #egg-toast {
+      position: fixed;
+      top: 46px;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      max-width: calc(100% - 24px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--green-dark);
+      color: #fff;
+      font-size: 0.8rem;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 62;
+    }
+
+    #egg-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    #egg-fx {
+      position: fixed;
+      inset: 0;
+      z-index: 57;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .egg-fx {
+      position: absolute;
+      line-height: 1;
+      will-change: transform, opacity;
+    }
+
+    .ring-divider,
+    .shell-title {
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* di layar kecil, beri ruang untuk lonceng dan tombol balon */
+    @media (max-width: 900px) {
+      .shell-header { padding-left: 80px; }
+      .shell-title { font-size: 0.72rem; letter-spacing: 0.3px; }
+    }
   </style>
 </head>
 <body>
@@ -1292,18 +1483,23 @@
   </script>
   <script>
   (function () {
-    var layer    = document.getElementById('balloon-layer');
-    var toggle   = document.getElementById('balloon-toggle');
-    var openBtn  = document.getElementById('btn-open-invitation');
-    if (!layer || !toggle || !openBtn) return;
+    var layer   = document.getElementById('balloon-layer');
+    var toggle  = document.getElementById('balloon-toggle');
+    var openBtn = document.getElementById('btn-open-invitation');
+    var cover   = document.getElementById('cover-overlay');
+    if (!layer || !toggle || !openBtn || !cover) return;
 
-    // lapisan kata terbang (dibuat otomatis)
-    var wordLayer = document.createElement('div');
-    wordLayer.id = 'balloon-words';
-    wordLayer.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(wordLayer);
-
+    var STORE = 'undangan-emi-syahrudin-v1';
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ====== DAFTAR EASTER EGG ======
+    var eggs = [
+      { id: 'konfeti', icon: '🎊', name: 'Hujan Konfeti',   desc: 'Mengetuk area kosong memunculkan konfeti.',        hint: 'Coba ketuk-ketuk bagian kosong di undangan.' },
+      { id: 'balon',   icon: '🎈', name: 'Pemecah Balon',   desc: 'Kamu memecahkan 10 balon.',                         hint: 'Pecahkan 10 balon yang melayang.' },
+      { id: 'cincin',  icon: '💍', name: 'Kelopak Cinta',   desc: 'Mengetuk cincin 3 kali menurunkan hujan bunga.',    hint: 'Ada benda berkilau di halaman pertama. Ketuk 3 kali.' },
+      { id: 'jelajah', icon: '🧭', name: 'Penjelajah',      desc: 'Kamu sudah membuka keempat halaman undangan.',      hint: 'Lihat semua halaman undangan sampai akhir.' },
+      { id: 'hati',    icon: '💌', name: 'Pesan Hati',      desc: 'Mengetuk nama di bagian atas 5 kali menurunkan hujan hati.', hint: 'Nama pengantin di bagian atas menyimpan sesuatu. Ketuk 5 kali.' }
+    ];
 
     // ====== ISI KUTIPAN (silakan ubah/tambah sesuka Anda) ======
     var quotes = [
@@ -1325,19 +1521,235 @@
 
     // warna balon: [terang, gelap]
     var palettes = [
-      ['#8fb06a', '#4a6b36'],
-      ['#6c8a47', '#253b1c'],
-      ['#e5cf9b', '#b88c3e'],
-      ['#f6e9c0', '#d4b165'],
-      ['#b9d19a', '#6c8a47'],
-      ['#dfe9d0', '#9db27f']
+      ['#8fb06a', '#4a6b36'], ['#6c8a47', '#253b1c'], ['#e5cf9b', '#b88c3e'],
+      ['#f6e9c0', '#d4b165'], ['#b9d19a', '#6c8a47'], ['#dfe9d0', '#9db27f']
     ];
 
-    var maxBalloons = window.innerWidth < 600 ? 5 : 8;
-    var maxWords = 4;
-    var active = 0, popped = 0, running = true, started = false;
-    var queue = [];
+    // ====== DATA TERSIMPAN (di browser tamu) ======
+    var state = { eggs: {}, quotes: [] };
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && o.eggs) state.eggs = o.eggs;
+        if (o && Array.isArray(o.quotes)) state.quotes = o.quotes.slice(0, 40);
+      }
+    } catch (err) {}
+    function save() {
+      try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (err) {}
+    }
 
+    // ====== ELEMEN BARU (dibuat otomatis) ======
+    function make(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    }
+
+    var wordLayer = make('div'); wordLayer.id = 'balloon-words'; wordLayer.setAttribute('aria-hidden', 'true');
+    var fxLayer   = make('div'); fxLayer.id = 'egg-fx';          fxLayer.setAttribute('aria-hidden', 'true');
+    var toast     = make('div'); toast.id = 'egg-toast';         toast.setAttribute('role', 'status');
+    var panel     = make('div'); panel.id = 'egg-panel';
+    var bell      = make('button'); bell.id = 'egg-bell'; bell.type = 'button';
+    bell.setAttribute('aria-label', 'Notifikasi dan easter egg');
+    bell.appendChild(document.createTextNode('🔔'));
+    bell.appendChild(make('span', 'egg-dot'));
+    document.body.appendChild(wordLayer);
+    document.body.appendChild(fxLayer);
+    document.body.appendChild(toast);
+    document.body.appendChild(panel);
+    document.body.appendChild(bell);
+
+    // ====== LONCENG ======
+    var panelOpen = false;
+
+    function setNew(v) { bell.classList.toggle('has-new', !!v); }
+
+    function ringBell() {
+      bell.classList.remove('ring');
+      void bell.offsetWidth;
+      bell.classList.add('ring');
+      setTimeout(function () { bell.classList.remove('ring'); }, 750);
+    }
+
+    function countFound() {
+      var n = 0;
+      for (var i = 0; i < eggs.length; i++) if (state.eggs[eggs[i].id]) n++;
+      return n;
+    }
+
+    function renderPanel() {
+      panel.textContent = '';
+      var found = countFound();
+
+      panel.appendChild(make('div', 'egg-h', '🔔 Notifikasi'));
+      panel.appendChild(make('div', 'egg-sub', 'Easter Egg (' + found + '/' + eggs.length + ')'));
+
+      var bar = make('div', 'egg-bar');
+      var fill = make('div');
+      fill.style.width = (found / eggs.length * 100) + '%';
+      bar.appendChild(fill);
+      panel.appendChild(bar);
+
+      panel.appendChild(make('div', 'egg-note',
+        found < eggs.length
+          ? 'Ada easter egg tersembunyi di undangan ini. Bisakah kamu menemukan semuanya?'
+          : '🏆 Hebat! Semua easter egg sudah kamu temukan. Semoga kebahagiaan ini menemukanmu juga 🤍'));
+
+      eggs.forEach(function (egg) {
+        var isFound = !!state.eggs[egg.id];
+        var row = make('div', 'egg-item' + (isFound ? '' : ' locked'));
+        row.appendChild(make('div', 'ic', isFound ? egg.icon : '❔'));
+        var box = make('div');
+        box.appendChild(make('div', 'nm', isFound ? egg.name : '???'));
+        box.appendChild(make('div', 'ds', isFound ? egg.desc : 'Petunjuk: ' + egg.hint));
+        row.appendChild(box);
+        panel.appendChild(row);
+      });
+
+      panel.appendChild(make('div', 'egg-sub', 'Kutipan dari balon (' + state.quotes.length + ')'));
+      if (!state.quotes.length) {
+        panel.appendChild(make('div', 'egg-note', 'Pecahkan balon, kutipannya akan masuk ke sini.'));
+      }
+      state.quotes.forEach(function (q) {
+        var d = make('div', 'egg-quote', q.t);
+        if (q.s) d.appendChild(make('small', '', q.s));
+        panel.appendChild(d);
+      });
+    }
+
+    function openPanel() {
+      panelOpen = true;
+      renderPanel();
+      panel.classList.add('open');
+      setNew(false);
+    }
+    function closePanel() {
+      panelOpen = false;
+      panel.classList.remove('open');
+    }
+
+    bell.addEventListener('click', function () {
+      if (panelOpen) closePanel(); else openPanel();
+    });
+    panel.addEventListener('click', function (e) { e.stopPropagation(); });
+
+    function notify() {
+      ringBell();
+      if (panelOpen) renderPanel(); else setNew(true);
+    }
+
+    // ====== TOAST ======
+    var toastTimer = null;
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 3400);
+    }
+
+    // ====== EFEK HUJAN EMOJI ======
+    function rain(list, count) {
+      if (!fxLayer.animate) return;
+      if (reduceMotion) count = Math.min(count, 8);
+      for (var i = 0; i < count; i++) {
+        if (fxLayer.childElementCount >= 90) return;
+        var s = make('span', 'egg-fx', list[Math.floor(Math.random() * list.length)]);
+        s.style.fontSize = (16 + Math.random() * 16) + 'px';
+        s.style.left = (Math.random() * Math.max(window.innerWidth - 30, 20)) + 'px';
+        s.style.top = '-40px';
+        fxLayer.appendChild(s);
+
+        var sway = (Math.random() - 0.5) * 90;
+        var drop = window.innerHeight + 80;
+        var spin = (Math.random() - 0.5) * 360;
+        var a = s.animate([
+          { transform: 'translate(0px,0px) rotate(0deg)', opacity: 1 },
+          { transform: 'translate(' + sway + 'px,' + (drop * 0.85) + 'px) rotate(' + (spin * 0.85) + 'deg)', opacity: 1, offset: 0.85 },
+          { transform: 'translate(' + sway + 'px,' + drop + 'px) rotate(' + spin + 'deg)', opacity: 0 }
+        ], { duration: 2400 + Math.random() * 1800, delay: i * 55 + Math.random() * 200, easing: 'ease-in', fill: 'both' });
+        (function (el) {
+          a.onfinish = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+        })(s);
+      }
+    }
+
+    // ====== BUKA EASTER EGG ======
+    function finale() {
+      showToast('🏆 Semua easter egg ditemukan! Terima kasih sudah betah 🤍');
+      rain(['🎊', '🎉', '🎈', '✨', '💐', '🤍'], 50);
+      if (panelOpen) renderPanel();
+    }
+
+    function unlock(id) {
+      if (state.eggs[id]) return false;
+      var egg = null;
+      for (var i = 0; i < eggs.length; i++) if (eggs[i].id === id) egg = eggs[i];
+      if (!egg) return false;
+      state.eggs[id] = 1;
+      save();
+      var n = countFound();
+      showToast(egg.icon + ' Easter egg ditemukan: ' + egg.name + ' (' + n + '/' + eggs.length + ')');
+      notify();
+      if (n === eggs.length) setTimeout(finale, 1200);
+      return true;
+    }
+
+    // ====== DETEKSI KLIK ======
+    var ringTaps = 0, titleTaps = 0;
+
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (panelOpen && !t.closest('#egg-bell')) closePanel();
+      if (!cover.classList.contains('opened')) return;
+
+      // easter egg 1: klik area kosong (sama dengan syarat konfeti)
+      if (!t.closest('button, a, input, textarea, select, label, .balloon, #cover-overlay, #egg-panel')) {
+        unlock('konfeti');
+      }
+
+      // easter egg 3: cincin 3x
+      if (t.closest('.ring-divider')) {
+        ringTaps++;
+        if (ringTaps % 3 === 0) {
+          unlock('cincin');
+          rain(['🌸', '🌺', '🌼', '🌷', '🌻'], 28);
+        }
+      }
+
+      // easter egg 5: nama di header 5x
+      if (t.closest('.shell-title')) {
+        titleTaps++;
+        if (titleTaps % 5 === 0) {
+          unlock('hati');
+          rain(['❤️', '💖', '💗', '💕', '🤍'], 28);
+        }
+      }
+    });
+
+    // easter egg 4: semua slide dikunjungi
+    var slideEls = document.querySelectorAll('.slide[data-index]');
+    var visited = {};
+    function markSlides() {
+      for (var i = 0; i < slideEls.length; i++) {
+        if (slideEls[i].classList.contains('active')) visited[slideEls[i].getAttribute('data-index')] = 1;
+      }
+      if (slideEls.length && Object.keys(visited).length >= slideEls.length) {
+        if (unlock('jelajah')) rain(['✨', '⭐', '🌟', '💫'], 26);
+      }
+    }
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(function () {
+        if (cover.classList.contains('opened')) markSlides();
+      });
+      for (var k = 0; k < slideEls.length; k++) {
+        mo.observe(slideEls[k], { attributes: true, attributeFilter: ['class'] });
+      }
+    }
+
+    // ====== KUTIPAN ======
+    var queue = [];
     function nextQuote() {
       if (!queue.length) {
         queue = quotes.slice();
@@ -1349,53 +1761,71 @@
       return queue.pop();
     }
 
-    // kata muncul di titik balon pecah, melayang naik, lalu memudar halus
-    function floatWord(text, source, x, y) {
-      // batasi jumlah kata di layar agar tetap rapi
-      while (wordLayer.childElementCount >= maxWords) {
-        wordLayer.removeChild(wordLayer.firstChild);
-      }
+    function addQuote(text, source) {
+      state.quotes = state.quotes.filter(function (q) { return q.t !== text; });
+      state.quotes.unshift({ t: text, s: source || '' });
+      if (state.quotes.length > 40) state.quotes.pop();
+      save();
+      notify();
+    }
 
-      var el = document.createElement('div');
-      el.className = 'balloon-word';
-      var p = document.createElement('div');
-      p.textContent = text;
-      el.appendChild(p);
-      if (source) {
-        var s = document.createElement('small');
-        s.textContent = source;
-        el.appendChild(s);
-      }
+    // ====== KATA TERBANG: terbaca di titik pecah, lalu mengecil masuk lonceng ======
+    var maxWords = 4;
+
+    function arrive(el) {
+      if (el._arrived) return;
+      el._arrived = true;
+      if (el._anim) el._anim.cancel();
+      if (el.parentNode) el.parentNode.removeChild(el);
+      addQuote(el._text, el._source);
+    }
+
+    function floatWord(text, source, x, y) {
+      while (wordLayer.childElementCount >= maxWords) arrive(wordLayer.firstChild);
+
+      var el = make('div', 'balloon-word');
+      el.appendChild(make('div', '', text));
+      if (source) el.appendChild(make('small', '', source));
+      el._text = text;
+      el._source = source;
       wordLayer.appendChild(el);
 
-      // posisi dijaga tetap di dalam layar
       var w = el.offsetWidth, h = el.offsetHeight;
       var left = Math.min(Math.max(x - w / 2, 10), window.innerWidth - w - 10);
       var top  = Math.min(Math.max(y - h / 2, 56), window.innerHeight - h - 100);
       el.style.left = left + 'px';
       el.style.top = top + 'px';
 
-      if (!el.animate) {           // browser lama: tampil lalu hilang
+      if (!el.animate) {
         el.style.opacity = '1';
-        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2500);
+        setTimeout(function () { arrive(el); }, 2500);
         return;
       }
 
-      var dur  = Math.min(4200, 2200 + text.length * 28);
-      var rise = reduceMotion ? 0 : 95 + Math.random() * 35;
-      var sway = reduceMotion ? 0 : (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 10);
+      var b  = bell.getBoundingClientRect();
+      var dx = (b.left + b.width / 2) - (left + w / 2);
+      var dy = (b.top + b.height / 2) - (top + h / 2);
 
-      var anim = el.animate([
-        { opacity: 0,   transform: 'translate(0px, 8px) scale(0.85)' },
-        { opacity: 1,   transform: 'translate(' + (sway * 0.3) + 'px, ' + (-rise * 0.12) + 'px) scale(1)', offset: 0.12 },
-        { opacity: 1,   transform: 'translate(' + (sway * 0.7) + 'px, ' + (-rise * 0.6) + 'px) scale(1)',  offset: 0.62 },
-        { opacity: 0,   transform: 'translate(' + sway + 'px, ' + (-rise) + 'px) scale(0.97)' }
-      ], { duration: dur, easing: 'ease-out', fill: 'forwards' });
+      var appear = 350;
+      var read   = Math.min(4200, 2000 + text.length * 32);   // waktu baca
+      var fly    = reduceMotion ? 450 : 800;                   // waktu terbang ke lonceng
+      var total  = appear + read + fly;
+      var rise   = reduceMotion ? 0 : 30 + Math.random() * 15;
+      var sway   = reduceMotion ? 0 : (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 8);
 
-      anim.onfinish = function () {
-        if (el.parentNode) el.parentNode.removeChild(el);
-      };
+      el._anim = el.animate([
+        { opacity: 0, transform: 'translate(0px, 8px) scale(0.85)', offset: 0, easing: 'ease-out' },
+        { opacity: 1, transform: 'translate(' + (sway * 0.2) + 'px, -4px) scale(1)', offset: appear / total },
+        { opacity: 1, transform: 'translate(' + sway + 'px, ' + (-rise) + 'px) scale(1)', offset: (appear + read) / total, easing: 'ease-in' },
+        { opacity: 0.15, transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(0.08)', offset: 1 }
+      ], { duration: total, easing: 'linear', fill: 'forwards' });
+
+      el._anim.onfinish = function () { arrive(el); };
     }
+
+    // ====== BALON ======
+    var maxBalloons = window.innerWidth < 600 ? 5 : 8;
+    var active = 0, popped = 0, running = true, started = false;
 
     function sparks(x, y) {
       for (var i = 0; i < 8; i++) {
@@ -1409,9 +1839,7 @@
         s.style.setProperty('--dy', Math.sin(a) * d + 'px');
         layer.appendChild(s);
         (function (el) {
-          setTimeout(function () {
-            if (el.parentNode) el.parentNode.removeChild(el);
-          }, 600);
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 600);
         })(s);
       }
     }
@@ -1453,12 +1881,15 @@
         sparks(cx, cy);
         el.classList.add('pop');
         popped++;
+
+        var q;
         if (popped % 10 === 0) {
-          floatWord('Terima kasih sudah ikut berbahagia bersama kami 🤍', 'Emi & Syahrudin', cx, cy);
+          q = ['Terima kasih sudah ikut berbahagia bersama kami 🤍', 'Emi & Syahrudin'];
+          unlock('balon');   // easter egg 2
         } else {
-          var q = nextQuote();
-          floatWord(q[0], q[1], cx, cy);
+          q = nextQuote();
         }
+        floatWord(q[0], q[1], cx, cy);
         setTimeout(remove, 280);
       });
 
@@ -1476,8 +1907,14 @@
       setInterval(spawn, 1800);
     }
 
-    // balon baru mulai setelah tamu menekan "Buka Undangan"
-    openBtn.addEventListener('click', start);
+    // setelah tamu menekan "Buka Undangan"
+    openBtn.addEventListener('click', function () {
+      start();
+      setTimeout(markSlides, 80);
+      setTimeout(function () {
+        if (!panelOpen) { setNew(true); ringBell(); }   // titik merah memancing rasa penasaran
+      }, 1600);
+    });
 
     // tombol hidup/mati balon
     toggle.addEventListener('click', function () {
