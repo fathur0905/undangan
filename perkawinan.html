@@ -1494,9 +1494,9 @@
     // ====== DAFTAR EASTER EGG ======
     var eggs = [
       { id: 'konfeti', icon: '🎊', name: 'Hujan Konfeti',   desc: 'Mengetuk area kosong memunculkan konfeti.',        hint: 'Coba ketuk-ketuk bagian kosong di undangan.' },
-      { id: 'balon',   icon: '🎈', name: 'Pemecah Balon',   desc: 'Kamu memecahkan 10 balon.',                         hint: 'Pecahkan 10 balon yang melayang.' },
+      { id: 'balon',   icon: '🎈', name: 'Pemecah Balon',   desc: 'Pecahkan 10 balon.',                         hint: 'Pecahkan 10 balon yang melayang.' },
       { id: 'cincin',  icon: '💍', name: 'Kelopak Cinta',   desc: 'Mengetuk cincin 3 kali menurunkan hujan bunga.',    hint: 'Ada benda berkilau di halaman pertama. Ketuk 3 kali.' },
-      { id: 'jelajah', icon: '🧭', name: 'Penjelajah',      desc: 'Kamu sudah membuka keempat halaman undangan.',      hint: 'Lihat semua halaman undangan sampai akhir.' },
+      { id: 'jelajah', icon: '🧭', name: 'Penjelajah',      desc: 'Membuka keempat halaman undangan.',      hint: 'Lihat semua halaman undangan sampai akhir.' },
       { id: 'hati',    icon: '💌', name: 'Pesan Hati',      desc: 'Mengetuk nama di bagian atas 5 kali menurunkan hujan hati.', hint: 'Nama pengantin di bagian atas menyimpan sesuatu. Ketuk 5 kali.' }
     ];
 
@@ -1674,7 +1674,7 @@
 
     // ====== BUKA EASTER EGG ======
     function finale() {
-      showToast('🏆 Semua easter egg ditemukan! Terima kasih sudah betah 🤍');
+      showToast('🏆 Semua easter egg ditemukan!');
       rain(['🎊', '🎉', '🎈', '✨', '💐', '🤍'], 50);
       if (panelOpen) renderPanel();
     }
